@@ -1,67 +1,93 @@
-# Pokédex
+# Pokédex UAS
 
-Aplikasi mobile Flutter yang menampilkan data Pokémon dari [PokéAPI](https://pokeapi.co/).
-Dibuat untuk UTS Pemrograman Mobile - Praktikum G.
+Aplikasi mobile Pokédex berbasis Flutter dan PokéAPI. Proyek ini merupakan pengembangan dari aplikasi Pokédex pada tugas UTS dengan penambahan fitur dan halaman baru untuk tugas UAS mata kuliah Pemrograman Mobile (Mobile Programming Practicum G).
 
 ## Identitas
-- **Nama Lengkap:** Raditya Bintang Maulana
-- **NIM:** 240605110167
-- **Kelas:** Mobile Programming Practicum G
 
-## Deskripsi
-Pokédex adalah aplikasi untuk menjelajahi Pokémon dari 9 region/generasi (default: Kanto, 151 Pokémon). Pengguna dapat
-mencari dan memfilter Pokémon, lalu melihat detail lengkap: deskripsi, evolusi, statistik,
-dan lokasi ditemukannya di tiap game. Seluruh data diambil secara dinamis dari PokéAPI.
+- Nama: Raditya Bintang Maulana
+- NIM: 240605110167
+- Jurusan Teknik Informatika, UIN Maulana Malik Ibrahim Malang
 
-## Fitur Utama
-- Daftar Pokémon (grid) dengan gambar dan warna kartu sesuai tipe.
+## Deskripsi Singkat
+
+Pokédex menyajikan data Pokémon secara dinamis dari [PokéAPI](https://pokeapi.co): daftar per region, pencarian, filter tipe, serta detail lengkap setiap Pokémon. Pada UAS, aplikasi dikembangkan dengan tiga halaman baru yang terhubung melalui navigasi dari aplikasi sebelumnya: Favorit, Bandingkan, dan Tebak Pokémon.
+
+## Fitur Utama (dari UTS)
+
+- Daftar Pokémon per region (Kanto sampai Paldea) dan pilihan Semua Region dalam bentuk grid.
 - Pencarian berdasarkan nama dan filter berdasarkan tipe.
-- Detail Pokémon: tipe, tinggi, berat, base EXP, kemampuan, dan base stats.
-- Deskripsi dan rantai evolusi (lengkap dengan syarat evolusi, dapat diketuk untuk membuka detail).
-- Lokasi ditemukan per versi game.
-- Menu navigasi (drawer): pilih region/generasi (Kanto sampai Paldea) atau tampilkan Semua Region (1025 Pokémon), mode terang/gelap, dan Tentang Aplikasi.
-- Penanganan kondisi loading, success, dan error (tombol "Coba Lagi") dengan `FutureBuilder`.
+- Halaman detail: gambar, tipe, tinggi, berat, base experience, kemampuan, statistik dasar, deskripsi, rantai evolusi, dan lokasi ditemukan per game.
+- Mode terang dan gelap.
+- Penanganan kondisi loading, success, dan error menggunakan `FutureBuilder`, lengkap dengan tombol "Coba Lagi".
+
+## Fitur dan Halaman Baru (UAS)
+
+### 1. Pokémon Favorit (`favorite_screen.dart`)
+- Pengguna dapat menandai Pokémon sebagai favorit melalui tombol hati (`FavoriteButton`).
+- Daftar favorit ditampilkan pada halaman tersendiri, diurutkan berdasarkan nomor Pokédex, dan dapat diketuk untuk membuka halaman detail.
+- Data favorit disimpan secara lokal dengan `shared_preferences` sehingga tetap ada setelah aplikasi ditutup.
+- Diakses dari menu navigasi (Drawer) pada halaman utama.
+
+### 2. Bandingkan Pokémon (`compare_screen.dart`)
+- Pengguna memilih Pokémon kedua dari daftar 1025 nama yang dapat dicari, lalu aplikasi menampilkan perbandingan statistik dasar berdampingan, termasuk total stat. Nilai yang lebih tinggi ditandai warna hijau dan huruf tebal.
+- Data dua Pokémon diambil bersamaan menggunakan `Future.wait`.
+
+### 3. Tebak Pokémon (`quiz_screen.dart`)
+- Kuis menebak Pokémon dari siluet gambar dengan empat pilihan jawaban.
+- Pengguna dapat memilih cakupan soal: Kanto, Johto, Hoenn, Sinnoh, Unova, Kalos, Alola, Galar, Paldea, atau Semua Region.
+- Skor dihitung selama sesi berlangsung dan direset ketika region diganti.
+- Diakses dari menu navigasi (Drawer) pada halaman utama.
+
+Ketiga halaman menangani kondisi loading, success, dan error menggunakan `FutureBuilder`.
 
 ## Teknologi dan Package
-- Flutter & Dart (Material 3)
-- [`http`](https://pub.dev/packages/http) - permintaan HTTP ke API
 
-## Endpoint API
-| Kegunaan | Endpoint |
-|---|---|
-| Daftar Pokémon (per region) | `https://pokeapi.co/api/v2/pokemon?limit=151&offset=0` |
-| Peta tipe (18 request paralel) | `https://pokeapi.co/api/v2/type/{nama}` |
-| Detail | `https://pokeapi.co/api/v2/pokemon/{id}` |
-| Deskripsi | `https://pokeapi.co/api/v2/pokemon-species/{id}` |
-| Evolusi | `url` pada `evolution_chain` (`/evolution-chain/{id}`) |
-| Lokasi per game | `https://pokeapi.co/api/v2/pokemon/{id}/encounters` |
+| Teknologi / Package | Kegunaan |
+| --- | --- |
+| Flutter dan Dart | Framework dan bahasa pemrograman |
+| `http` | Permintaan HTTP GET ke PokéAPI |
+| `shared_preferences` | Penyimpanan lokal data favorit |
+| `flutter_lints` | Pemeriksaan gaya penulisan kode |
+| PokéAPI v2 | Sumber data Pokémon |
 
 ## Struktur Folder
+
 ```
 lib/
 ├── main.dart
-├── models/      # pokemon_summary, pokemon_detail, species_info,
-│                # evolution_link, encounter_group, home_data, region
-├── services/    # pokemon_service.dart (HTTP + error handling)
-├── screens/     # home_screen.dart, detail_screen.dart
-├── widgets/     # pokemon_card, error_view, species_section, encounter_section
-└── utils/       # type_color.dart, text_utils.dart
-test/
-└── pokemon_test.dart
+├── models/      # class model (PokemonSummary, PokemonDetail, dll.)
+├── screens/     # home, detail, favorite, compare, quiz
+├── services/    # pokemon_service, compare_service, favorite_service
+├── widgets/     # PokemonCard, ErrorView, FavoriteButton, dll.
+└── utils/       # fungsi bantu (warna tipe, teks)
 ```
 
-## Cara Menjalankan
+## Langkah Menjalankan Aplikasi
+
 1. Pastikan Flutter SDK sudah terpasang (`flutter doctor`).
-2. Clone repositori ini lalu masuk ke foldernya.
-3. Jika folder `android/` / `ios/` belum ada, jalankan `flutter create .`
-4. Jalankan `flutter pub get`
-5. Jalankan emulator atau hubungkan perangkat, lalu `flutter run`
-6. (Opsional) Jalankan unit test dengan `flutter test`
+2. Clone repositori ini:
+   ```
+   git clone https://github.com/RadityaBM/Pokedex_App_UAS.git
+   cd Pokedex_App_UAS
+   ```
+3. Unduh dependensi:
+   ```
+   flutter pub get
+   ```
+4. Hubungkan perangkat Android atau jalankan emulator, lalu:
+   ```
+   flutter run
+   ```
+5. Aplikasi memerlukan koneksi internet untuk memuat data dari PokéAPI.
 
-> Android: pastikan `android/app/src/main/AndroidManifest.xml` memuat
-> `<uses-permission android:name="android.permission.INTERNET"/>` agar aplikasi
-> dapat mengakses internet pada mode release.
+## Pengujian
 
-## Catatan
-- Deskripsi Pokémon tersedia dalam bahasa Inggris (sesuai data PokéAPI).
-- Beberapa Pokémon tidak memiliki data lokasi alam liar (misalnya hasil evolusi atau legendaris).
+Pengujian unit dari UTS dapat dijalankan dengan:
+
+```
+flutter test
+```
+
+## Sumber Data
+
+Data dan gambar Pokémon berasal dari [PokéAPI](https://pokeapi.co) dan repositori sprite PokéAPI.

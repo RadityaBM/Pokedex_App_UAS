@@ -8,6 +8,8 @@ import '../utils/type_color.dart';
 import '../widgets/encounter_section.dart';
 import '../widgets/error_view.dart';
 import '../widgets/species_section.dart';
+import '../widgets/favorite_button.dart';
+import 'compare_screen.dart';
 
 class DetailScreen extends StatefulWidget {
   final PokemonSummary summary;
@@ -51,6 +53,31 @@ class _DetailScreenState extends State<DetailScreen> {
         title: Text(capitalize(widget.summary.name)),
         backgroundColor: appBarColor,
         foregroundColor: Colors.white,
+        actions: [
+          FutureBuilder<PokemonDetail>(
+            future: _future,
+            builder: (context, snapshot) {
+              // tombol hati muncul setelah data (tipe) berhasil dimuat
+              if (!snapshot.hasData) return const SizedBox.shrink();
+              return FavoriteButton(
+                id: widget.summary.id,
+                name: widget.summary.name,
+                types: snapshot.data!.types,
+              );
+            },
+          ),
+          IconButton(
+            tooltip: 'Bandingkan',
+            icon: const Icon(Icons.compare_arrows),
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) =>
+                    ComparePickerScreen(firstId: widget.summary.id),
+              ),
+            ),
+          ),
+        ],
       ),
       body: FutureBuilder<PokemonDetail>(
         future: _future,

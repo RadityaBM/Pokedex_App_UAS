@@ -8,6 +8,9 @@ import '../utils/type_color.dart';
 import '../widgets/error_view.dart';
 import '../widgets/pokemon_card.dart';
 import 'detail_screen.dart';
+import '../models/pokemon_summary.dart';
+import 'favorite_screen.dart';
+import 'quiz_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   final bool isDark;
@@ -59,10 +62,10 @@ class _HomeScreenState extends State<HomeScreen> {
       applicationName: 'Pokédex',
       applicationVersion: '1.0.0',
       applicationIcon:
-          const Icon(Icons.catching_pokemon, color: Colors.red, size: 40),
+      const Icon(Icons.catching_pokemon, color: Colors.red, size: 40),
       children: const [
         SizedBox(height: 8),
-        Text('Aplikasi UTS Pemrograman Mobile (Praktikum G) yang dibuat '
+        Text('Aplikasi UAS Pemrograman Mobile (Praktikum G) yang dibuat '
             'dengan Flutter.\n\nSumber data: PokéAPI (pokeapi.co).'),
       ],
     );
@@ -158,15 +161,53 @@ class _HomeScreenState extends State<HomeScreen> {
                 style: TextStyle(fontWeight: FontWeight.bold)),
           ),
           ...[Region.national, ...Region.all].map((r) => ListTile(
-                leading: Icon(
-                  r == Region.national ? Icons.public : Icons.map_outlined,
-                ),
-                title: Text(r.name),
-                subtitle: Text(r.subtitle),
-                selected: r == _region,
-                onTap: () => _selectRegion(r),
-              )),
+            leading: Icon(
+              r == Region.national ? Icons.public : Icons.map_outlined,
+            ),
+            title: Text(r.name),
+            subtitle: Text(r.subtitle),
+            selected: r == _region,
+            onTap: () => _selectRegion(r),
+          )),
           const Divider(),
+          ListTile(
+            leading: const Icon(Icons.favorite),
+            title: const Text('Pokémon Favorit'),
+            onTap: () {
+              Navigator.pop(context); // tutup drawer
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => FavoriteScreen(
+                    onOpen: (ctx, p) => Navigator.push(
+                      ctx,
+                      MaterialPageRoute(
+                        builder: (_) => DetailScreen(
+                          summary: PokemonSummary.fromJson({
+                            'name': p.name,
+                            'url':
+                            'https://pokeapi.co/api/v2/pokemon/${p.id}/',
+                          }),
+                          types: p.types,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+          ListTile(
+            leading: const Icon(Icons.quiz),
+            title: const Text('Tebak Pokémon'),
+            onTap: () {
+              Navigator.pop(context); // tutup drawer
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const QuizScreen()),
+              );
+            },
+          ),
           SwitchListTile(
             secondary: Icon(widget.isDark ? Icons.dark_mode : Icons.light_mode),
             title: const Text('Mode gelap'),
@@ -202,30 +243,30 @@ class _HomeScreenState extends State<HomeScreen> {
           child: list.isEmpty
               ? const Center(child: Text('Pokémon tidak ditemukan.'))
               : GridView.builder(
-                  padding: const EdgeInsets.all(12),
-                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 2,
-                    crossAxisSpacing: 10,
-                    mainAxisSpacing: 10,
-                    childAspectRatio: 0.85,
+            padding: const EdgeInsets.all(12),
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 2,
+              crossAxisSpacing: 10,
+              mainAxisSpacing: 10,
+              childAspectRatio: 0.85,
+            ),
+            itemCount: list.length,
+            itemBuilder: (context, index) {
+              final pokemon = list[index];
+              final types = data.types[pokemon.id] ?? const <String>[];
+              return PokemonCard(
+                pokemon: pokemon,
+                types: types,
+                onTap: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) =>
+                        DetailScreen(summary: pokemon, types: types),
                   ),
-                  itemCount: list.length,
-                  itemBuilder: (context, index) {
-                    final pokemon = list[index];
-                    final types = data.types[pokemon.id] ?? const <String>[];
-                    return PokemonCard(
-                      pokemon: pokemon,
-                      types: types,
-                      onTap: () => Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) =>
-                              DetailScreen(summary: pokemon, types: types),
-                        ),
-                      ),
-                    );
-                  },
                 ),
+              );
+            },
+          ),
         ),
       ],
     );

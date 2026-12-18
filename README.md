@@ -6,6 +6,7 @@ Aplikasi mobile Pokédex berbasis Flutter dan PokéAPI. Proyek ini merupakan pen
 
 - Nama: Raditya Bintang Maulana
 - NIM: 240605110167
+- Kelas: Mobile Programming Practicum (G)
 - Jurusan Teknik Informatika, UIN Maulana Malik Ibrahim Malang
 
 ## Deskripsi Singkat
